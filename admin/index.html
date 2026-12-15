@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#181818">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Редактор · Beer Loft</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="editor.css">
+  <script defer src="../content-model.js"></script>
+  <script defer src="editor.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="../" target="_blank" rel="noopener" aria-label="Открыть сайт Beer Loft"><img src="../assets/logo.webp" alt="Beer Loft" width="112" height="35"></a>
+      <nav aria-label="Разделы редактора">
+        <a href="#items">Меню</a><a href="#offers">Акции</a><a href="#events">Афиша</a>
+      </nav>
+      <div class="tools" hidden>
+        <a id="preview" href="../" target="_blank" rel="noopener">На сайт <svg aria-hidden="true"><use href="../assets/icons.svg#arrow-up-right"/></svg></a>
+        <button id="publish" class="primary" disabled>Опубликовать</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <p id="loading" role="status">Загружаем меню…</p>
+    <noscript>Включите JavaScript, чтобы редактировать сайт.</noscript>
+    <div id="workspace" hidden>
+      <div class="title-row">
+        <h1 id="title"></h1>
+        <button id="add" class="outlined"><svg aria-hidden="true"><use href="../assets/icons.svg#plus"/></svg><span></span></button>
+      </div>
+      <div class="state">
+        <span id="status" role="status"></span>
+        <button id="reset" class="plain" hidden>Сбросить черновик</button>
+      </div>
+      <div id="filters">
+        <label class="search"><svg aria-hidden="true"><use href="../assets/icons.svg#magnifying-glass"/></svg>
+          <input type="search" id="query" name="query" aria-label="Поиск по названию" placeholder="Найти блюдо или напиток…" autocomplete="off">
+        </label>
+        <select id="category" name="category" aria-label="Раздел меню" autocomplete="off"></select>
+      </div>
+      <div id="count" role="status"></div>
+      <div id="rows"></div>
+    </div>
+  </main>
+  <dialog id="edit" aria-labelledby="edit-title">
+    <form id="form" autocomplete="off">
+      <div class="dialog-top">
+        <h2 id="edit-title"></h2>
+        <button type="button" class="close" aria-label="Закрыть"><svg aria-hidden="true"><use href="../assets/icons.svg#x"/></svg></button>
+      </div>
+      <div class="fields">
+        <label>Название<input name="title" required maxlength="130" pattern=".*\S.*" type="text"></label>
+        <fieldset id="item-fields">
+          <legend class="sr">Позиция меню</legend>
+          <label>Раздел меню<select name="cat" id="cat"></select></label>
+          <div class="pair" id="single">
+            <label>Цена, ₽<input name="price" type="number" inputmode="numeric" min="1" max="999999" step="1" required></label>
+            <label>Вес или объём<input name="size" type="text" placeholder="Например, 250 г…" maxlength="40" pattern=".*\S.*" required></label>
+          </div>
+          <div class="trio" id="portions" hidden></div>
+        </fieldset>
+        <fieldset id="offer-fields">
+          <legend class="sr">Условия акции</legend>
+          <label>Скидка или подарок<input name="badge" type="text" placeholder="Например, 15% или 2 + 1…" maxlength="14" pattern=".*\S.*" required></label>
+          <div class="pair">
+            <label>Показывать с<input name="start" type="date"></label>
+            <label>По какое число<input name="end" type="date"></label>
+          </div>
+          <small>Для постоянной акции оставьте даты пустыми. Даты включают весь день по Москве.</small>
+        </fieldset>
+        <fieldset id="event-fields">
+          <legend class="sr">Начало события</legend>
+          <div class="pair">
+            <label>Дата<input name="date" type="date" required></label>
+            <label>Время, МСК<input name="time" type="time" required></label>
+          </div>
+          <small>После полуночи событие исчезнет с афиши.</small>
+        </fieldset>
+        <label>Описание<textarea name="hint" rows="3" maxlength="600" placeholder="Необязательно…"></textarea></label>
+        <div class="photo">
+          <img id="thumbnail" alt="" width="84" height="66" hidden>
+          <div>
+            <label>Фотография<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <button type="button" class="plain" id="remove-pic" hidden>Убрать фото</button>
+          </div>
+        </div>
+        <label class="checkbox"><input type="checkbox" name="visible">Показывать на сайте</label>
+        <button id="delete" class="plain danger" type="button">Удалить</button>
+      </div>
+      <footer>
+        <p id="error" role="alert"></p>
+        <button type="submit" class="primary" id="save">Сохранить в черновик</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="release" aria-labelledby="release-title">
+    <div class="dialog-top">
+      <h2 id="release-title">Публикация</h2>
+      <button class="close" aria-label="Закрыть"><svg aria-hidden="true"><use href="../assets/icons.svg#x"/></svg></button>
+    </div>
+    <div id="summary"></div>
+    <p id="progress" role="status"></p>
+    <div id="direct" hidden>
+      <p>Все сохранённые изменения попадут на сайт. Скрытые записи останутся в открытом файле данных.</p>
+      <button id="send" class="primary">Опубликовать на сайте</button>
+    </div>
+    <div id="manual" hidden>
+      <p>Подтвердите публикацию на GitHub под своей учётной записью с правами на запись.</p>
+      <ol>
+        <li>Скачайте файл с изменениями. Сохраните имя <b>content.json</b>.</li>
+        <li>Откройте GitHub, выберите этот файл и нажмите <b lang="en">Commit changes</b> в ветке <b>main</b>.</li>
+      </ol>
+      <p>Файл будет общедоступен, включая скрытые записи. После обновления сайта перезагрузите редактор.</p>
+      <div class="pair">
+        <button class="outlined" id="download">Скачать файл</button>
+        <a class="primary" href="https://github.com/deschainere2/beerloft-moscow/upload/main" target="_blank" rel="noopener noreferrer">Открыть GitHub <svg aria-hidden="true"><use href="../assets/icons.svg#arrow-up-right"/></svg></a>
+      </div>
+    </div>
+    <button class="outlined" id="backup" hidden>Скачать копию черновика</button>
+  </dialog>
+</body>
+</html>

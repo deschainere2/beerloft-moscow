@@ -344,3 +344,26 @@ dialog.viewer{width:min(1100px,calc(100% - 32px));background:var(--base)}
   *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
   .phrase span{opacity:1}
 }
+.booking strong{display:inline-block;font-size:12px;line-height:18px;padding:0 5px;background:var(--amber);color:var(--base);border-radius:4px;vertical-align:2px}
+.booking .guests .option{flex:auto;text-align:center;white-space:nowrap}
+#table-caption{gap:8px;flex-wrap:wrap}
+.dish,.dish-open,.dish-open span,.deals article>div,.order>div:first-child,.popup h2,.popup p,#agenda{overflow-wrap:anywhere;min-width:0}
+.deals article span{overflow-wrap:anywhere}
+.deals article .long-badge{font-size:clamp(16px,2vw,24px);line-height:1.2}
+.deals small{display:block;color:var(--amber);margin:8px 0}
+.deals img,#agenda img{height:auto;max-width:100%;border-radius:8px;margin-bottom:12px}
+.deals p,#agenda p,.detail p{white-space:pre-line}
+#agenda{max-width:640px;margin-top:40px}
+#agenda article{border-top:1px solid var(--line);padding-block:24px;display:flex;align-items:flex-start;gap:24px}
+#agenda img{width:28%;margin:0}
+#agenda time{display:block;color:var(--amber);font-size:18px;margin-bottom:8px}
+#agenda .link{margin-top:8px}
+.preview-note,.load-failure{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:12px;max-width:calc(100% - 24px);padding:10px 16px;z-index:18;background:var(--amber);color:var(--base);font-weight:600;font-size:14px;border-radius:6px;box-shadow:0 3px 20px #0005}
+.load-failure a{text-decoration:underline}
+.preview-note:hover{background:var(--paper)}
+@media(max-width:600px){
+  #agenda article{display:block}
+  #agenda img{width:min(100%,260px);margin-bottom:16px}
+  .booking .guests .option:last-child{flex-basis:100%}
+  .booking .guests .option{font-size:14px;padding-inline:6px}
+}

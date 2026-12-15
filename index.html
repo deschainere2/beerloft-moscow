@@ -18,9 +18,9 @@
   <link rel="preload" href="assets/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/room1.webp" as="image">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="catalog.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="content-model.js"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
@@ -66,11 +66,12 @@
       <section id="kitchen" class="wrap section">
         <div class="section-top"><h2 class="heading-2">Готовим на компанию</h2><a class="link" href="#menu">Всё меню <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"/></svg></a></div>
         <div class="cards featured" id="featured"></div>
-        <div class="pickup"><a href="#delivery">Самовывоз со скидкой 20% <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-down"/></svg></a><a href="#bar">Барная карта <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"/></svg></a></div>
+        <div class="pickup"><a href="#delivery">Как забрать заказ с собой <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-down"/></svg></a><a href="#bar">Барная карта <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"/></svg></a></div>
       </section>
       <section id="events" class="event section">
         <div class="wrap event-in">
           <h2 class="heading-2 phrase">Собирайтесь за одним столом.<br>Болейте за разные команды.</h2>
+          <div id="agenda" hidden></div>
           <div class="event-cols">
             <div>
               <h3 class="heading-5">Большой проектор и 11 экранов</h3>
@@ -87,12 +88,7 @@
       </section>
       <section id="offers" class="wrap section split">
         <div><h2 class="heading-2">Акции бара</h2><p class="sub">Сроки и совместимость скидок уточняйте при бронировании.</p></div>
-        <div class="deals">
-          <article><span>20%</span><div><h3>На день рождения</h3><p>На всё меню в сам день рождения и ещё семь дней после него.</p></div></article>
-          <article><span>15%</span><div><h3>С 12:00 до 17:00</h3><p>На кухню и безалкогольные напитки. Для подписчиков Telegram бара ещё 5%.</p></div></article>
-          <article><span>20%</span><div><h3>Если забираете сами</h3><p>Выберите блюда в меню и позвоните, чтобы согласовать время.</p></div></article>
-          <a class="link" href="https://beerloftbar.ru/akczii" target="_blank" rel="noopener">Все условия на сайте бара <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"/></svg></a>
-        </div>
+        <div class="deals"></div>
       </section>
       <section class="gallery section" id="gallery">
         <div class="wrap">
@@ -103,13 +99,13 @@
       <section class="wrap split section" id="delivery">
         <div><h2 class="heading-2">Перед визитом</h2><button class="btn primary" data-action="book"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#calendar-blank"/></svg>Забронировать стол</button></div>
         <div class="faq">
-          <details><summary>Как забронировать стол?</summary><p>Посмотрите фото столов и назовите номер понравившегося стола при звонке. Можно также оставить заявку через <a href="https://beerloftbar.ru/zabronirovat-stol" target="_blank" rel="noopener">форму ресторана</a>. Дождитесь подтверждения сотрудника.</p></details>
-          <details><summary>Можно прийти большой компанией?</summary><p>На схеме есть столы на двоих, четверых и шестерых. Если вас больше шести, позвоните по номеру <a href="tel:+79031878587">+7 903 187 85 87</a> и обсудите рассадку.</p></details>
+          <details><summary>Как забронировать стол?</summary><p>Выберите стол по фото и позвоните по номеру <a href="tel:+79031878587">+7 903 187 85 87</a>. Назовите номер стола, дату и время. Администратор подтвердит бронь по телефону.</p></details>
+          <details><summary>Можно прийти большой компанией?</summary><p>В зале есть столы на двоих и четверых. Столы № 5 и № 6 на шестерых — VIP. Если вас больше шести, позвоните по номеру <a href="tel:+79031878587">+7 903 187 85 87</a> и обсудите рассадку.</p></details>
           <details><summary>Будут показывать наш матч?</summary><p>Расписание меняется. <a href="tel:+79031878587">Уточните в баре</a> команды, дату и время начала игры перед визитом.</p></details>
           <details><summary>До скольких открыт бар?</summary><p>С воскресенья по четверг до полуночи. По пятницам и субботам до двух часов ночи. Открываемся каждый день в 12:00.</p></details>
-          <details><summary>Как заказать еду с собой?</summary><p>Соберите список блюд и <a href="tel:+79031878587">позвоните в бар</a> с 12:00 до 22:30. Обычно на приготовление уходит от 45 до 60 минут. На самовывоз действует скидка 20%.</p></details>
+          <details><summary>Как заказать еду с собой?</summary><p>Соберите список блюд и <a href="tel:+79031878587">позвоните в бар</a> с 12:00 до 22:30. Обычно на приготовление уходит от 45 до 60 минут.</p></details>
           <details><summary>Есть ли доставка?</summary><p>Заказы с доставкой принимает <a href="https://eda.yandex.ru/moscow/r/beer_loft" target="_blank" rel="noopener">Яндекс Еда</a>. Введите свой адрес на странице партнёра, чтобы проверить доступность и стоимость.</p></details>
-          <details><summary>Когда действует скидка имениннику?</summary><p>Скидка 20% действует на всё меню в день рождения и в течение семи дней после него. Подробности уточните у администратора.</p></details>
+          <details><summary>Какие скидки есть в баре?</summary><p>Загляните в раздел <a href="#offers">«Акции бара»</a>. Условия можно уточнить по телефону <a href="tel:+79031878587">+7 903 187 85 87</a>.</p></details>
         </div>
       </section>
     </div>
@@ -117,7 +113,7 @@
       <div class="section-top"><h1 id="menu-title" class="heading-2">Меню</h1><a href="#home" class="link"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-left"/></svg>На главную</a></div>
       <div class="catalog-tools">
         <nav class="tabs" aria-label="Выбор меню"><a href="#menu">Кухня</a><a href="#bar">Бар</a></nav>
-        <label class="search"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#magnifying-glass"/></svg><input id="search" type="search" placeholder="Поиск по меню" aria-label="Поиск по меню" autocomplete="off"></label>
+        <label class="search"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#magnifying-glass"/></svg><input id="search" name="search" type="search" placeholder="Поиск по меню" aria-label="Поиск по меню" autocomplete="off"></label>
         <button class="btn ghost" data-action="list"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#bag"/></svg>Мой список <span class="list-price"></span></button>
       </div>
       <div class="category-scroll"><button class="scroll-tab" data-action="cat-back" aria-label="Предыдущие разделы"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#caret-left"/></svg></button><nav id="categories" aria-label="Разделы меню"></nav><button class="scroll-tab" data-action="cat-next" aria-label="Следующие разделы"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#caret-right"/></svg></button></div>
@@ -132,11 +128,11 @@
         <div id="hours"><h3>Режим работы</h3><p>Вс — Чт &nbsp; 12:00 — 00:00<br>Пт — Сб &nbsp; 12:00 — 02:00</p></div>
         <div><h3><a href="tel:+79031878587">+7 903 187 85 87</a></h3><a href="mailto:beerloftmsk@yandex.ru">beerloftmsk@yandex.ru</a><p><a href="https://t.me/beerandwineloft">Telegram</a> &nbsp; <a href="https://vk.com/beerloftbar">ВКонтакте</a></p></div>
       </div>
-      <div class="legal"><span>Beer Loft · Концепт сайта · 18+</span><a href="https://beerloftbar.ru/" target="_blank" rel="noopener">Сайт ресторана</a><a href="https://beerloftbar.ru/obrabotka-personalnyix-dannyix" target="_blank" rel="noopener">Персональные данные</a><button data-action="terms">Условия использования</button></div>
+      <div class="legal"><span>Beer Loft · Концепт сайта · 18+</span><button data-action="terms">Условия использования</button></div>
     </div>
   </footer>
   <dialog id="modal" aria-labelledby="modal-title"><div class="popup"><button class="icon-btn close" data-action="close" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#x"/></svg></button><div id="inside"></div></div></dialog>
   <div id="status" role="status" aria-live="polite"></div>
-  <noscript><p>Для интерактивного меню включите JavaScript или перейдите на <a href="https://beerloftbar.ru/">сайт ресторана</a>.</p></noscript>
+  <noscript><p>Для просмотра меню включите JavaScript. Бронь по телефону <a href="tel:+79031878587">+7 903 187 85 87</a>.</p></noscript>
 </body>
 </html>

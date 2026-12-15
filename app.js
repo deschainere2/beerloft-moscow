@@ -1,12 +1,42 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
-const {items,categories,tables}=data;
+let data;
+(async function start(){
+  const preview=new URLSearchParams(location.search).has('preview');
+  try{
+    if(preview){
+      data=Content.validate(JSON.parse(localStorage.getItem(Content.draftKey)).data);
+      const note=document.createElement('a');
+      note.className='preview-note';
+      note.href='admin/';
+      note.textContent='Черновик · В редактор';
+      document.body.append(note);
+    }else data=await Content.load('content.json');
+  }catch{
+    const alert=document.createElement('p');
+    alert.className='load-failure';
+    alert.setAttribute('role','alert');
+    alert.innerHTML=preview?'Черновик недоступен. <a href="admin/">Вернуться в редактор</a>':
+      'Меню не загрузилось. <a href="">Повторить</a> или <a href="tel:+79031878587">позвонить в бар</a>';
+    document.body.append(alert);
+    document.querySelectorAll('[data-action="book"]').forEach(button=>{
+      button.addEventListener('click',()=>location.href='tel:+79031878587');
+    });
+    return;
+  }
+  setup();
+})();
+function setup(){
+  const {esc}=Content;
+  const {categories,tables}=data;
+  const items=data.items.filter(x=>!x.hidden);
+  const listKey=new URLSearchParams(location.search).has('preview')?'beerloft.preview.list':'beerloft.list';
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const fmt=new Intl.NumberFormat('ru-RU');
 const money=n=>fmt.format(n)+'\u00a0₽';
 const ico=name=>`<svg class="ico" aria-hidden="true"><use href="assets/icons.svg#${name}"/></svg>`;
 const get=id=>items.find(x=>x.id===String(id));
-const image=(x)=>x.image?`assets/menu/${x.image}.webp`:'';
+const image=x=>Content.picture(x.image);
 const modal=$('#modal'),inside=$('#inside');
 const photos=['Кирпичный зал','Зал с деревянными стенами','Барная стойка','Столы у окна','Вход с улицы Мнёвники'];
 let current=0, slide=0, group=4, selected=1, onMap=false, viewer=0, activeMenu='', pendingBar='', list={}, flashTimer;
@@ -28,18 +58,17 @@ function booking(){
   group=4;selected=1;onMap=false;
   openDialog(`<h2 id="modal-title" class="heading-4">Забронировать стол</h2>
   <p>Посмотрите столы и назовите понравившийся номер при звонке. Свободные места и время подтвердит администратор.</p>
-  <div class="guests" role="group" aria-label="Количество мест">${[2,4,6].map(n=>`<button class="option" data-group="${n}">На ${n===2?'двоих':n===4?'четверых':'шестерых'}</button>`).join('')}</div>
+  <div class="guests" role="group" aria-label="Количество мест">${[2,4,6].map(n=>`<button class="option" data-group="${n}">На ${n===2?'двоих':n===4?'четверых':'шестерых <strong>VIP</strong>'}</button>`).join('')}</div>
   <div id="table-view"></div>
   <div class="actions"><a class="btn primary" href="tel:+79031878587">${ico('phone')}+7 903 187 85 87</a>
-  <a class="btn ghost" href="https://beerloftbar.ru/zabronirovat-stol" target="_blank" rel="noopener">Форма бара ${ico('arrow-up-right')}</a></div>
-  <p class="fine">Форма откроется на сайте ресторана. В ней нужно заново выбрать стол.</p>`,'booking');
+</div>`,'booking');
   drawTable();
 }
 function drawTable(){
   $$('[data-group]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.group===group));
-  const options=tables.filter(t=>t[1]===group).map(([num])=>`<button class="option" data-table="${num}" aria-pressed="${selected===num}" aria-label="Стол ${num}">${num}</button>`).join('');
-  $('#table-view').innerHTML=`<img class="table-view ${onMap?'map':''}" width="640" height="360" src="assets/${onMap?'plan':'tables/'+selected}.webp" alt="${onMap?'Схема зала с номерами столов':'Стол № '+selected}">
-    <div class="row" id="table-caption"><span id="table-label" aria-live="polite">Стол № ${selected}</span><button data-action="map" class="link">${onMap?'Фото стола':'Схема зала'}</button></div>
+  const options=tables.filter(t=>t[1]===group).map(([num])=>`<button class="option" data-table="${num}" aria-pressed="${selected===num}" aria-label="Стол ${num}${group===6?", VIP":""}">${num}</button>`).join('');
+  $('#table-view').innerHTML=`<img class="table-view ${onMap?'map':''}" width="640" height="360" src="assets/${onMap?'plan':'tables/'+selected}.webp" alt="${onMap?'Схема зала с номерами столов':'Стол № '+selected+(group===6?', VIP':'')}">
+    <div class="row" id="table-caption"><span id="table-label" aria-live="polite">Стол № ${selected}${group===6?' <strong>VIP</strong>':''}</span><button data-action="map" class="link">${onMap?'Фото стола':'Схема зала'}</button></div>
     <div class="tables" role="group" aria-label="Номер стола">${options}</div>`;
 }
 function showPhoto(n){
@@ -74,21 +103,21 @@ function card(x,short=false){
   const pic=image(x);
   const size=x.cat===7?x.size:x.volumes?'за 0,5 л':x.size;
   return `<article class="dish">
-    <button class="dish-open" data-item="${x.id}">${short||!pic?'':`<img class="${[12,13,16].includes(x.cat)?'contain':''}" loading="lazy" src="${pic}" width="640" height="450" alt="">`}<span>${x.name}</span></button>
-    <div class="row"><div><span class="price">${money(x.price)}</span> <small>${size}</small></div>
-    <button class="icon-btn" data-item="${x.id}" aria-label="Выбрать ${x.name.replaceAll('"','&quot;')}">${ico('plus')}</button></div>
+    <button class="dish-open" data-item="${x.id}">${short||!pic?'':`<img class="${[12,13,16].includes(x.cat)?'contain':''}" loading="lazy" src="${pic}" width="640" height="450" alt="">`}<span>${esc(x.name)}</span></button>
+    <div class="row"><div><span class="price">${money(x.price)}</span> <small>${esc(size)}</small></div>
+    <button class="icon-btn" data-item="${x.id}" aria-label="Выбрать ${esc(x.name)}">${ico('plus')}</button></div>
   </article>`;
 }
-const portions=x=>x.cat===7?['250 г','500 г','750 г']:['0,3 л','0,5 л','1 л'];
+const portions=x=>Content.portions(x.cat);
 let chosen,volume,count;
 function detail(id){
   const x=get(id);
-  chosen=x;volume=x.cat===7?0:1;count=1;
+  chosen=x;volume=Content.priceIndex(x.cat);count=1;
   const volumes=x.volumes?`<div class="volume" role="group" aria-label="Объём">${x.volumes.map((p,i)=>`<button class="option" data-vol="${i}" aria-pressed="${i===volume}">${portions(x)[i]} <span>${money(p)}</span></button>`).join('')}</div>`:'';
-  const extra=x.hint?`<p>${x.hint}</p>`:'';
+  const extra=x.hint?`<p>${esc(x.hint)}</p>`:'';
   openDialog(`${x.image?`<img class="product ${[12,13,16].includes(x.cat)?'contain':''}" src="${image(x)}" alt="" width="620" height="400">`:''}
-    <h2 class="heading-4" id="modal-title">${x.name}</h2>
-    <p>${categories[x.cat].name}${!x.volumes?' · '+x.size:''}${x.bar?' · Только в ресторане':''}</p>${extra}${volumes}
+    <h2 class="heading-4" id="modal-title">${esc(x.name)}</h2>
+    <p>${esc(categories[x.cat].name)}${!x.volumes?' · '+esc(x.size):''}${x.bar?' · Только в ресторане':''}</p>${extra}${volumes}
     <div class="actions"><div class="quantity">
     <button data-action="less" aria-label="Уменьшить количество">${ico('minus')}</button>
     <output id="pieces">1</output>
@@ -116,11 +145,11 @@ function updateList(){
   $('.counter').textContent=n;
   $('.bag').setAttribute('aria-label',`Список блюд, выбрано ${n}`);
   $('.list-price').textContent=n?money(total()):'';
-  try{localStorage.setItem('beerloft.list',JSON.stringify(list))}catch{}
+  try{localStorage.setItem(listKey,JSON.stringify(list))}catch{}
 }
 function viewList(){
   const rows=lines().map(t=>`<div class="row order">
-    <div>${t.name}<small>${t.size} · ${money(t.total)}${t.bar?' · В баре':''}</small></div>
+    <div>${esc(t.name)}<small>${esc(t.size)} · ${money(t.total)}${t.bar?' · В баре':''}</small></div>
     <div class="quantity"><button aria-label="${t.count===1?'Удалить':'Уменьшить'}" data-sub="${t.key}">${ico(t.count===1?'x':'minus')}</button>${t.count}
     <button aria-label="Увеличить" data-inc="${t.key}" ${t.count>=99?'disabled':''}>${ico('plus')}</button></div></div>`).join('');
   openDialog(`<h2 id="modal-title" class="heading-4">Мой список</h2>${!rows?`<div class="empty"><p>Выберите блюда в меню, чтобы посчитать сумму на компанию.</p><a class="btn primary" href="#menu" data-action="to-menu">Открыть меню</a></div>`:
@@ -170,7 +199,7 @@ function renderProducts(){
   const simple=!group.some(x=>x.image)||q.length>0;
   $('#products').classList.toggle('compact',simple);
   $('#category-name').textContent=q?'Найдено позиций — '+group.length:categories[current].name;
-  $('#products').innerHTML=group.length?group.map(t=>card(t,simple)).join(''):`<div class="empty"><p>В этом разделе совпадений нет. Попробуйте другое название.</p><button class="link" data-action="reset">Сбросить поиск</button></div>`;
+  $('#products').innerHTML=group.length?group.map(t=>card(t,simple)).join(''):!q?'<div class="empty"><p>Сейчас в этом разделе нет позиций.</p></div>':`<div class="empty"><p>В этом разделе совпадений нет. Попробуйте другое название.</p><button class="link" data-action="reset">Сбросить поиск</button></div>`;
   $$('#categories a').forEach(l=>l.dataset.idx==current&&!q?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'));
 }
 function arrows(){
@@ -182,14 +211,16 @@ function showCatalog(which,slug){
   activeMenu=which;
   const bar=which==='bar';
   const idx=categories.findIndex(c=>c.slug===slug);
-  current=idx>=0&&bar===(idx>=12)?idx:(bar?14:0);
+  const initial=bar?14:0;
+  const first=items.find(item=>(item.cat>=12)===bar);
+  current=idx>=0&&bar===(idx>=12)?idx:items.some(item=>item.cat===initial)?initial:first?.cat??initial;
   $('#menu-title').textContent=bar?'Барная карта':'Меню кухни';
   document.title=categories[current].name+' · Beer Loft';
   $$('.tabs a').forEach(a=>a.hash==='#'+which?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('#categories').innerHTML=categories.map((c,i)=>bar===(i>=12)?`<a data-idx="${i}" href="#${which}/${c.slug}">${c.name}</a>`:'').join('');
+  $('#categories').innerHTML=categories.map((c,i)=>bar===(i>=12)?`<a data-idx="${i}" href="#${which}/${c.slug}">${esc(c.name)}</a>`:'').join('');
   $('#search').value='';
   $('#search').setAttribute('aria-label',bar?'Поиск по бару':'Поиск по кухне');
-  $('#search').placeholder=bar?'Поиск по бару':'Поиск по кухне';
+  $('#search').placeholder=bar?'Поиск по бару…':'Поиск по кухне…';
   renderProducts();
   const link=$('#categories [aria-current]');
   $('#categories').scrollLeft=link.offsetLeft-$('#categories').offsetLeft-24;
@@ -243,9 +274,9 @@ const actions={
   kitchen:()=>{pendingBar='';closeDialog();location.hash='menu'},
   'to-menu':closeDialog,
   terms:()=>openDialog(`<h2 id="modal-title" class="heading-4">Условия использования</h2>
-    <p>Перед вами портфолио с концептом сайта Beer Loft. Фотографии и название заведения взяты с <a href="https://beerloftbar.ru/">сайта ресторана</a>. Меню и цены приведены для знакомства и могут измениться.</p>
+    <p>Перед вами портфолио с концептом сайта Beer Loft. Название и фотографии принадлежат правообладателям. Меню и цены приведены для знакомства и могут измениться.</p>
     <p>Данные о свободных местах не загружаются. Заказ и бронь оформляет ресторан после подтверждения. Список блюд сохраняется в вашем браузере, выбор возраста — до закрытия вкладки.</p>
-    <p>Для бронирования и доставки используются внешние сервисы с собственными условиями. Информация об алкоголе предназначена для совершеннолетних посетителей.</p>`),
+    <p>Столы бронируют по телефону. Доставку оформляет Яндекс Еда. Информация об алкоголе предназначена для совершеннолетних посетителей.</p>`),
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');
@@ -306,10 +337,38 @@ function updateHours(){
 }
 updateHours();
 setInterval(updateHours,60000);
-$('#featured').innerHTML=['721','79','124','77'].map(id=>card(get(id))).join('');
+let renderedDay;
+function renderAnnouncements(){
+  const day=Content.today();
+  if(day===renderedDay)return;
+  renderedDay=day;
+  const shown = x=>!Content.status(x,day);
+  const imageTag = x=>x.image ? `<img loading="lazy" src="${image(x)}" alt="" width="216" height="152">` : '';
+  const body = x=>`<h3>${esc(x.name)}</h3>${x.hint?`<p>${esc(x.hint)}</p>`:''}`;
+  const offers=data.offers.filter(shown);
+  $('.deals').innerHTML=offers.map(x=>`<article>
+    <span${x.badge.length>3?' class="long-badge"':''}>${esc(x.badge)}</span>
+    <div>${imageTag(x)}${body(x)}${x.end?`<small>До ${Content.dayLabel(x.end)} включительно</small>`:''}</div>
+    </article>`).join('') || '<p>Сейчас нет действующих акций.</p>';
+  const shows=data.events.filter(shown).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  $('#agenda').hidden=!shows.length;
+  $('#agenda').innerHTML=shows.map(x=>`<article>${imageTag(x)}<div>
+    <time datetime="${x.date}T${x.time}:00+03:00">${Content.dayLabel(x.date)} в ${x.time}</time>
+    ${body(x)}<button class="link" data-action="book">Выбрать стол ${ico('phone')}</button>
+    </div></article>`).join('');
+}
+renderAnnouncements();
+setInterval(renderAnnouncements, 60000);
+const featured=['721','79','124','77'].map(get).filter(x=>x&&x.cat<12);
+for(const x of items){
+  if(featured.length===4)break;
+  if(x.cat<12&&x.image&&!featured.includes(x))featured.push(x);
+}
+$('#featured').innerHTML=featured.map(x=>card(x)).join('');
+$('#kitchen').hidden=!featured.length;
 $('#film').innerHTML=[2,1,3,0,4].map(i=>`<button data-photo="${i}" aria-label="Открыть фото — ${photos[i]}"><img loading="lazy" width="1000" height="667" src="assets/room${i+1}.webp" alt="${photos[i]}"></button>`).join('');
 try{
-  const saved=JSON.parse(localStorage.getItem('beerloft.list')||'{}');
+  const saved=JSON.parse(localStorage.getItem(listKey)||'{}');
   for(const [k,v] of Object.entries(saved)){
     if(/^\d+:[012]$/.test(k)&&get(k.split(':')[0])&&Number.isInteger(v)&&v>0&&v<=99)list[k]=v;
   }
@@ -328,3 +387,4 @@ if(!motion.matches&&'IntersectionObserver' in window){
   $$('.phrase span').forEach(el=>observer.observe(el));
 }
 route();
+}
