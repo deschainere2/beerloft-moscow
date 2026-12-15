@@ -3,6 +3,13 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 let data;
 (async function start(){
   const preview=new URLSearchParams(location.search).has('preview');
+  // The hero can be interactive before the separate menu request finishes.
+  let pending;
+  function rememberAction(event){
+    pending=event.target.closest('button[data-action],#hamburger');
+    $('#status').textContent=pending?'Загружаем меню…':'';
+  }
+  document.addEventListener('click',rememberAction);
   try{
     if(preview){
       data=Content.validate(JSON.parse(localStorage.getItem(Content.draftKey)).data);
@@ -23,8 +30,12 @@ let data;
       button.addEventListener('click',()=>location.href='tel:+79031878587');
     });
     return;
+  }finally{
+    document.removeEventListener('click',rememberAction);
+    $('#status').textContent='';
   }
   setup();
+  if(pending?.isConnected && !$('#modal').open)pending.click();
 })();
 function setup(){
   const {esc}=Content;
