@@ -1,2 +1,2 @@
 @echo off
-start "" "https://beerloft-moscow-panel.dreamywalnut65.chatgpt.site/"
+start "" "https://beerloft-moscow-panel.netlify.app/"

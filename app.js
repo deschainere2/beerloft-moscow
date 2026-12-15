@@ -1,7 +1,24 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
-const menuUrl='https://beerloft-moscow-panel.dreamywalnut65.chatgpt.site/api/menu';
-let data;
+const menuUrl='https://beerloft-moscow-panel.netlify.app/api/menu';
+const backupKey='beerloft.publicMenu.v1';
+let data, offline=false;
+async function liveMenu(timeout){
+  const current=await Content.load(menuUrl,timeout);
+  try{localStorage.setItem(backupKey,JSON.stringify(current))}catch{}
+  return current;
+}
+async function initialMenu(){
+  try{return await liveMenu(3500)}catch{
+    offline=true;
+    try{
+      const cached=Content.validate(JSON.parse(localStorage.getItem(backupKey)));
+      return cached;
+    }catch{
+      return Content.load('content.json');
+    }
+  }
+}
 (async function start(){
 
   // The hero can be interactive before the separate menu request finishes.
@@ -12,7 +29,7 @@ let data;
   }
   document.addEventListener('click',rememberAction);
   try{
-    data=await Content.load(menuUrl);
+    data=await initialMenu();
   }catch{
     const alert=document.createElement('p');
     alert.className='load-failure';
@@ -28,6 +45,7 @@ let data;
     $('#status').textContent='';
   }
   setup();
+  if(offline) $('#status').textContent='Показана сохранённая копия меню.';
   if(pending?.isConnected && !$('#modal').open)pending.click();
 })();
 function setup(){
@@ -379,9 +397,13 @@ async function refreshMenu(force=false){
   if(document.hidden || checking || modal.open || (!force && Date.now()-checkedAt<12000))return;
   checking=true;
   try{
-    const next=await Content.load(menuUrl);
+    const next=await liveMenu();
     if(modal.open || document.hidden)return;
     checkedAt=Date.now();
+    if(offline){
+      offline=false;
+      if($('#status').textContent==='Показана сохранённая копия меню.') $('#status').textContent='';
+    }
     if(JSON.stringify(data)===JSON.stringify(next))return;
     data=next;
     items.splice(0,items.length,...next.items.filter(x=>!x.hidden));

@@ -51,9 +51,9 @@ const Content = (() => {
       throw Error('В меню больше 3 МБ данных. Уменьшите число новых фотографий.');
     return data;
   }
-  async function load(url) {
+  async function load(url, timeoutMs=10000) {
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),10000);
+    const timeout=setTimeout(()=>controller.abort(),timeoutMs);
     try {
       const res = await fetch(url, {cache:'no-store',credentials:'omit',signal:controller.signal});
       if (!res.ok) throw Error('Не удалось загрузить меню. Обновите страницу.');
