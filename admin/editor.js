@@ -44,8 +44,8 @@ function state() {
   revisions=diff();
   const dirty=revisions.length>0;
   $('#status').textContent=conflicts?'Версия сайта изменилась. Сохраните копию и сбросьте черновик.':
-    dirty?`Изменений в черновике — ${revisions.length}. Видны только в этом браузере.`:
-    isLocal?'Прямая публикация через GitHub.':'Здесь можно примерить правки. Для публикации нужны права на GitHub.';
+    dirty?`Изменений в черновике — ${revisions.length}. Гости их пока не видят.`:
+    isLocal?'Прямая публикация через GitHub.':'Можно попробовать редактор без входа. Для публикации понадобится доступ к репозиторию на GitHub.';
   $('#reset').hidden=!dirty;
   $('#publish').disabled=!dirty;
   const preview=$('#preview');
@@ -257,9 +257,9 @@ async function checkPublication(){
   progress.textContent='Сверяем версию меню…';
   release.showModal();
   try {
-    if(conflicts) throw Error('На сайте уже есть другие изменения. Скачайте свою копию, сбросьте черновик и проверьте актуальные данные.');
+    if(conflicts) throw Error('Пока вы редактировали черновик, сайт обновился. Скачайте копию черновика, затем сбросьте его и сверьте свои правки с новой версией.');
     if(isLocal){
-      progress.textContent='Публикацию подтвердит ваша учётная запись GitHub на этом компьютере.';
+      progress.textContent='Изменения опубликуются от имени пользователя, который вошёл в GitHub CLI на этом компьютере.';
       $('#direct').hidden=false;
       return;
     }
@@ -391,7 +391,7 @@ async function start(){
   $('#remove-pic').addEventListener('click',()=>{showPicture('');modified=true});
   form.addEventListener('submit',e=>{e.preventDefault();if(!processing) persist(entry())});
   $('#delete').addEventListener('click',()=>{
-    if(active && confirm(`Удалить «${active.name}» из черновика? На сайте запись исчезнет после публикации.`)) persist(null);
+    if(active && confirm(`Удалить «${active.name}» из черновика? С сайта запись исчезнет после публикации.`)) persist(null);
   });
   $('#edit .close').addEventListener('click',cancelEdit);
   edit.addEventListener('cancel',e=>{e.preventDefault();cancelEdit()});

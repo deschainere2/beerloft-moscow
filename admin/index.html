@@ -13,7 +13,7 @@
   <link rel="preload" href="../assets/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="editor.css">
   <script defer src="../content-model.js"></script>
-  <script defer src="editor.js"></script>
+  <script defer src="editor.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
@@ -72,10 +72,10 @@
           <legend class="sr">Условия акции</legend>
           <label>Скидка или подарок<input name="badge" type="text" placeholder="Например, 15% или 2 + 1…" maxlength="14" pattern=".*\S.*" required></label>
           <div class="pair">
-            <label>Показывать с<input name="start" type="date"></label>
-            <label>По какое число<input name="end" type="date"></label>
+            <label>Начало акции<input name="start" type="date"></label>
+            <label>Последний день<input name="end" type="date"></label>
           </div>
-          <small>Для постоянной акции оставьте даты пустыми. Даты включают весь день по Москве.</small>
+          <small>Если акция действует постоянно, не указывайте даты. В последний день акция видна до полуночи по Москве.</small>
         </fieldset>
         <fieldset id="event-fields">
           <legend class="sr">Начало события</legend>
@@ -83,7 +83,7 @@
             <label>Дата<input name="date" type="date" required></label>
             <label>Время, МСК<input name="time" type="time" required></label>
           </div>
-          <small>После полуночи событие исчезнет с афиши.</small>
+          <small>Событие останется на афише до конца дня по московскому времени.</small>
         </fieldset>
         <label>Описание<textarea name="hint" rows="3" maxlength="600" placeholder="Необязательно…"></textarea></label>
         <div class="photo">
@@ -114,12 +114,12 @@
       <button id="send" class="primary">Опубликовать на сайте</button>
     </div>
     <div id="manual" hidden>
-      <p>Подтвердите публикацию на GitHub под своей учётной записью с правами на запись.</p>
+      <p>Войдите в GitHub с аккаунта, у которого есть доступ на запись в этот репозиторий.</p>
       <ol>
         <li>Скачайте файл с изменениями. Сохраните имя <b>content.json</b>.</li>
         <li>Откройте GitHub, выберите этот файл и нажмите <b lang="en">Commit changes</b> в ветке <b>main</b>.</li>
       </ol>
-      <p>Файл будет общедоступен, включая скрытые записи. После обновления сайта перезагрузите редактор.</p>
+      <p>Файл сможет скачать любой человек. В нём видны даже скрытые записи. Когда сайт обновится, перезагрузите редактор.</p>
       <div class="pair">
         <button class="outlined" id="download">Скачать файл</button>
         <a class="primary" href="https://github.com/deschainere2/beerloft-moscow/upload/main" target="_blank" rel="noopener noreferrer">Открыть GitHub <svg aria-hidden="true"><use href="../assets/icons.svg#arrow-up-right"/></svg></a>
