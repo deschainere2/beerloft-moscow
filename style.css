@@ -86,7 +86,7 @@ header.solid,.menu-open header,.in-menu header{background:#181818f5;backdrop-fil
 .dish-open img,.film img{width:100%;height:auto;aspect-ratio:1.42;transition:opacity .3s var(--curve);border-radius:8px}
 .dish-open:hover img,.film button:hover img{opacity:.82}
 .dish .row{margin-top:auto;gap:8px;padding-top:12px;font-weight:600}
-.dish small,.note,.legal,.fine,.sub{color:var(--faint);font-size:14px;line-height:20px;font-weight:400}
+.dish small,.legal,.fine,.sub{color:var(--faint);font-size:14px;line-height:20px;font-weight:400}
 .dish small{margin-left:8px}
 .dish .icon-btn{height:40px;width:40px;color:var(--amber);border-color:#ffa54280}
 .dish .icon-btn:hover{background:var(--amber);color:var(--base)}
@@ -141,7 +141,6 @@ footer{background:#000;padding:64px 0 32px}
 #categories a:focus-visible{outline-offset:-3px}
 #categories a[aria-current],#categories a:hover{color:var(--amber)}
 #category-name{margin-bottom:32px}
-.note{margin-top:48px}
 .cards.compact{display:flex;flex-direction:column;gap:0;max-width:960px}
 .compact .dish{display:flex;flex-direction:row;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:16px 0;contain-intrinsic-size:auto 80px}
 .compact .dish-open{font-size:18px;flex:1}
