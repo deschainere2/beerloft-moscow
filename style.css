@@ -356,9 +356,8 @@ dialog.viewer{width:min(1100px,calc(100% - 32px));background:var(--base)}
 #agenda img{width:28%;margin:0}
 #agenda time{display:block;color:var(--amber);font-size:18px;margin-bottom:8px}
 #agenda .link{margin-top:8px}
-.preview-note,.load-failure{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:12px;max-width:calc(100% - 24px);padding:10px 16px;z-index:18;background:var(--amber);color:var(--base);font-weight:600;font-size:14px;border-radius:6px;box-shadow:0 3px 20px #0005}
+.load-failure{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:12px;max-width:calc(100% - 24px);padding:10px 16px;z-index:18;background:var(--amber);color:var(--base);font-weight:600;font-size:14px;border-radius:6px;box-shadow:0 3px 20px #0005}
 .load-failure a{text-decoration:underline}
-.preview-note:hover{background:var(--paper)}
 @media(max-width:600px){
   #agenda article{display:block}
   #agenda img{width:min(100%,260px);margin-bottom:16px}

@@ -1,8 +1,7 @@
 'use strict';
 
-// Shared by the visitor, the editor and the local publisher.
+// Menu and announcements returned by the shared editor.
 const Content = (() => {
-  const draftKey = 'beerloft-moscow.draft.v1';
   const sections = ['items', 'offers', 'events'];
   const dateFormat = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Moscow'});
   const display = new Intl.DateTimeFormat('ru-RU', {day:'numeric', month:'long', year:'numeric', timeZone:'Europe/Moscow'});
@@ -53,10 +52,14 @@ const Content = (() => {
     return data;
   }
   async function load(url) {
-    const res = await fetch(url, {cache:'no-store'});
-    if (!res.ok) throw Error('Не удалось загрузить меню. Обновите страницу.');
-    return validate(await res.json());
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),10000);
+    try {
+      const res = await fetch(url, {cache:'no-store',credentials:'omit',signal:controller.signal});
+      if (!res.ok) throw Error('Не удалось загрузить меню. Обновите страницу.');
+      return validate(await res.json());
+    } finally {clearTimeout(timeout)}
   }
-  return {draftKey, sections, today, dayLabel, portions, priceIndex, esc, picture, status, serialize, validate, load};
+  return {sections, today, dayLabel, portions, priceIndex, esc, picture, status, serialize, validate, load};
 })();
 if (typeof module !== 'undefined') module.exports = Content;

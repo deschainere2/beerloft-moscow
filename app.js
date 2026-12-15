@@ -1,8 +1,9 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const menuUrl='https://beerloft-moscow-panel.dreamywalnut65.chatgpt.site/api/menu';
 let data;
 (async function start(){
-  const preview=new URLSearchParams(location.search).has('preview');
+
   // The hero can be interactive before the separate menu request finishes.
   let pending;
   function rememberAction(event){
@@ -11,20 +12,12 @@ let data;
   }
   document.addEventListener('click',rememberAction);
   try{
-    if(preview){
-      data=Content.validate(JSON.parse(localStorage.getItem(Content.draftKey)).data);
-      const note=document.createElement('a');
-      note.className='preview-note';
-      note.href='admin/';
-      note.textContent='Черновик · В редактор';
-      document.body.append(note);
-    }else data=await Content.load('content.json');
+    data=await Content.load(menuUrl);
   }catch{
     const alert=document.createElement('p');
     alert.className='load-failure';
     alert.setAttribute('role','alert');
-    alert.innerHTML=preview?'Черновик недоступен. <a href="admin/">Вернуться в редактор</a>':
-      'Меню не загрузилось. <a href="">Повторить</a> или <a href="tel:+79031878587">позвонить в бар</a>';
+    alert.innerHTML='Меню не загрузилось. <a href="">Повторить</a> или <a href="tel:+79031878587">позвонить в бар</a>';
     document.body.append(alert);
     document.querySelectorAll('[data-action="book"]').forEach(button=>{
       button.addEventListener('click',()=>location.href='tel:+79031878587');
@@ -41,7 +34,7 @@ function setup(){
   const {esc}=Content;
   const {categories,tables}=data;
   const items=data.items.filter(x=>!x.hidden);
-  const listKey=new URLSearchParams(location.search).has('preview')?'beerloft.preview.list':'beerloft.list';
+  const listKey='beerloft.list';
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const fmt=new Intl.NumberFormat('ru-RU');
 const money=n=>fmt.format(n)+'\u00a0₽';
@@ -369,13 +362,43 @@ function renderAnnouncements(){
 }
 renderAnnouncements();
 setInterval(renderAnnouncements, 60000);
-const featured=['721','79','124','77'].map(get).filter(x=>x&&x.cat<12);
-for(const x of items){
-  if(featured.length===4)break;
-  if(x.cat<12&&x.image&&!featured.includes(x))featured.push(x);
+function renderFeatured(){
+  const featured=['721','79','124','77'].map(get).filter(x=>x&&x.cat<12);
+  for(const x of items){
+    if(featured.length===4)break;
+    if(x.cat<12&&x.image&&!featured.includes(x))featured.push(x);
+  }
+  $('#featured').innerHTML=featured.map(x=>card(x)).join('');
+  $('#kitchen').hidden=!featured.length;
 }
-$('#featured').innerHTML=featured.map(x=>card(x)).join('');
-$('#kitchen').hidden=!featured.length;
+renderFeatured();
+// Returning to a menu already open on a phone should show current prices too.
+// Keep the selected category and list. Never replace a dialog while it is in use.
+let checking=false, checkedAt=Date.now();
+async function refreshMenu(force=false){
+  if(document.hidden || checking || modal.open || (!force && Date.now()-checkedAt<12000))return;
+  checking=true;
+  try{
+    const next=await Content.load(menuUrl);
+    if(modal.open || document.hidden)return;
+    checkedAt=Date.now();
+    if(JSON.stringify(data)===JSON.stringify(next))return;
+    data=next;
+    items.splice(0,items.length,...next.items.filter(x=>!x.hidden));
+    for(const key of Object.keys(list)) if(!get(key.split(':')[0]))delete list[key];
+    updateList();
+    renderedDay='';
+    renderAnnouncements();
+    renderFeatured();
+    if(activeMenu)renderProducts();
+  }catch{
+    // Keep the last successfully loaded view while offline.
+  }finally{checking=false}
+}
+document.addEventListener('visibilitychange',()=>refreshMenu(true));
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshMenu(true)});
+window.addEventListener('online',()=>refreshMenu(true));
+setInterval(refreshMenu,30000);
 $('#film').innerHTML=[2,1,3,0,4].map(i=>`<button data-photo="${i}" aria-label="Открыть фото — ${photos[i]}"><img loading="lazy" width="1000" height="667" src="assets/room${i+1}.webp" alt="${photos[i]}"></button>`).join('');
 try{
   const saved=JSON.parse(localStorage.getItem(listKey)||'{}');
