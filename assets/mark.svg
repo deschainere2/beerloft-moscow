@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+ <title>Beer Loft. Москва, Мнёвники, 23</title>
+ <defs>
+ <path id="a" d="M 28,90 A 62,62 0 1,1 152,90"/>
+ <path id="b" d="M 17,90 A 73,73 0 0,0 163,90"/>
+ </defs>
+ <circle cx="90" cy="90" r="87" fill="#17130eff"/>
+ <g fill="#ffa542" stroke="#ffa542">
+ <g fill="none">
+ <circle cx="90" cy="90" r="85" stroke-width="4"/><circle cx="90" cy="90" r="79.5" stroke-width="1.5"/>
+ <circle cx="90" cy="90" r="54" stroke-width="2.5"/>
+ </g>
+ <g font-family="sans-serif" font-weight="bold" text-anchor="middle" stroke-width=".6">
+ <text font-size="18" letter-spacing="3.5"><textPath href="#a" startOffset="50%">МОСКВА</textPath></text>
+ <text font-size="16" letter-spacing="1.7"><textPath href="#b" startOffset="50%">МНЁВНИКИ, 23</textPath></text>
+ </g>
+ <path d="M22 70l2 7 8 2-7 3 1 8-6-5-7 4 3-8-6-5h8ZM158 70l-2 7-8 2 7 3-1 8 6-5 7 4-3-8 6-5h-8Z"/>
+ <g stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+ <path d="M61 78L68 124Q85 132 108 124L112 78M67 116Q87 122 109 116M110 82Q137 73 127 96Q124 108 111 109M80 86L82 109M96 86L95 109"/>
+ <path d="M61 79C49 79 48 61 63 61C65 47 83 46 89 55C98 44 115 52 114 63C125 68 114 83 100 76L79 76V93C79 101 69 101 69 93L68 77Z" fill="#ffa542"/>
+ <path d="M54 92L46 95M57 102L51 109M121 57L127 52M124 65L135 61"/>
+ </g>
+ </g>
+</svg>
